@@ -1,5 +1,13 @@
 # Space Invaders
 
+- Name: Khushal
+- Date: 2024-06-10
+- Title: Galactic Boss Fight
+- Description: Defend Earth by piloting your starfighter and shooting down waves of 
+- descending alien invaders! Use weapon modes (which consume energy) and destroy the 
+- entire alien fleet before they reach your ship or deplete your health.
+
+
 A browser-based Space Invaders arcade game built with HTML5 Canvas and JavaScript, featuring **Easy**, **Normal**, and **Hard** difficulty modes.
 
 ## Difficulty Modes
