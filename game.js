@@ -338,16 +338,27 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Draw player
-  ctx.drawImage(images.player, player.x, player.y, player.width, player.height);
+  if(images.player && images.player.loaded) {
+    ctx.drawImage(images.player, player.x, player.y, player.width, player.height);
+  }else{
+    ctx.fillStyle = '#00ffff';
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+  }
 
   // Draw aliens
-  aliens.forEach((alien) => {
-    ctx.drawImage(alien.image, alien.x, alien.y, alien.width, alien.height);
-  });
+  if(images.alien && images.alien.loaded) {
+    ctx.drawImage(images.alien, alien.x, alien.y, alien.width, alien.height);
+  }else{
+    ctx.fillStyle = '#39ff14';
+    ctx.fillRect(alien.x, alien.y, alien.width, alien.height);
+  }
 
   // Draw boss
-  if (boss.hp > 0) {
+  if(images.boss && images.boss.loaded) {
     ctx.drawImage(images.boss, boss.x, boss.y, boss.width, boss.height);
+  }else{
+    ctx.fillStyle = '#ff3b30';
+    ctx.fillRect(boss.x, boss.y, boss.width, boss.height);
   }
 
   // Draw player bullets
