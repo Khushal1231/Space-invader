@@ -14,8 +14,8 @@ const playerHpEl = document.getElementById('playerHp');
 const bossHpEl = document.getElementById('bossHp');
 const gameStateEl = document.getElementById('gameState');
 
-// --- LOAD IMAGES SAFELY FOR GITHUB PAGES ---
-const imageSources = {
+// --- LOAD IMAGES SAFELY ---
+const imageAssets = {
   player: 'assets/player.jpg',
   alien1: 'assets/alien1.png',
   alien2: 'assets/alien2.png',
@@ -24,14 +24,15 @@ const imageSources = {
 
 const images = {};
 let imagesLoaded = 0;
-const totalImages = Object.keys(imageSources).length;
+const totalImages = Object.keys(imageAssets).length;
 
 function loadImages(callback) {
-  for (let key in imageSources) {
+  for (let key in imageAssets) {
     images[key] = new Image();
-    images[key].src = imageSources[key];
-    
+    images[key].src = imageAssets[key];
+
     images[key].onload = () => {
+      images[key].loaded = true;
       imagesLoaded++;
       if (imagesLoaded === totalImages) {
         callback();
@@ -39,7 +40,7 @@ function loadImages(callback) {
     };
 
     images[key].onerror = () => {
-      console.error(`Missing image: ${imageSources[key]} - using fallback shape`);
+      console.error(`Missing image: ${imageAssets[key]} — using fallback shape.`);
       images[key].loaded = false;
       imagesLoaded++;
       if (imagesLoaded === totalImages) {
@@ -463,7 +464,7 @@ function drawGameOver() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = gameState === 'won' ? '#2ecc71' : '#e74c3c';
+  ctx.fillStyle = gameState === 'won' ? '#2ecc71' : '#e74d3cf1';
   ctx.font = 'bold 30px Arial';
   ctx.fillText(gameState === 'won' ? 'You Won!' : 'Game Over!', canvas.width / 2, canvas.height / 2 - 35);
 
