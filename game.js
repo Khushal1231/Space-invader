@@ -16,7 +16,7 @@ const gameStateEl = document.getElementById('gameState');
 
 // --- LOAD IMAGES SAFELY ---
 const imageAssets = {
-  player: 'assets/player.jpg',
+  player: 'assets/player.png',
   alien1: 'assets/alien1.png',
   alien2: 'assets/alien2.png',
   boss: 'assets/boss.png'
@@ -346,19 +346,23 @@ function draw() {
   }
 
   // Draw aliens
-  if(images.alien && images.alien.loaded) {
-    ctx.drawImage(images.alien, alien.x, alien.y, alien.width, alien.height);
-  }else{
-    ctx.fillStyle = '#39ff14';
-    ctx.fillRect(alien.x, alien.y, alien.width, alien.height);
-  }
+  aliens.forEach((alien) => {
+    if(alien.image && alien.image.loaded) {
+      ctx.drawImage(alien.image, alien.x, alien.y, alien.width, alien.height);
+    }else{
+      ctx.fillStyle = '#39ff14';
+      ctx.fillRect(alien.x, alien.y, alien.width, alien.height);
+    }
+  });
 
   // Draw boss
-  if(images.boss && images.boss.loaded) {
-    ctx.drawImage(images.boss, boss.x, boss.y, boss.width, boss.height);
-  }else{
-    ctx.fillStyle = '#ff3b30';
-    ctx.fillRect(boss.x, boss.y, boss.width, boss.height);
+  if(boss.hp > 0) {
+    if(images.boss && images.boss.loaded) {
+      ctx.drawImage(images.boss, boss.x, boss.y, boss.width, boss.height);
+    }else{
+      ctx.fillStyle = '#ff3b30';
+      ctx.fillRect(boss.x, boss.y, boss.width, boss.height);
+    }
   }
 
   // Draw player bullets
@@ -498,6 +502,8 @@ function initializeAliens(alienSpeed) {
   aliens.length = 0;
   for (let row = 0; row < alienRows; row++) {
     for (let col = 0; col < alienCols; col++) {
+      const startingHp = row === 0 ? 30 : 20;
+      
       aliens.push({
         x: col * (alienWidth + 10) + 50,
         y: row * (alienHeight + 10) + 130,
