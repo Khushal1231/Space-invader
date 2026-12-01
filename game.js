@@ -53,9 +53,9 @@ function loadImages(callback) {
 
 //  DIFFICULTY SETTINGS 
 const difficultySettings = {
-  easy: { label: 'Easy', bossBaseSpeed: 1.5, alienSpeed: 0.2, bossShootInterval: 110 },
-  normal: { label: 'Normal', bossBaseSpeed: 2.5, alienSpeed: 0.35, bossShootInterval: 90 },
-  hard: { label: 'Hard', bossBaseSpeed: 3.8, alienSpeed: 0.55, bossShootInterval: 65 }
+  easy: { label: 'Easy', bossBaseSpeed: 2, alienSpeed: 0.001, bossShootInterval: 110 },
+  normal: { label: 'Normal', bossBaseSpeed: 3, alienSpeed: 0.0035, bossShootInterval: 90 },
+  hard: { label: 'Hard', bossBaseSpeed: 4, alienSpeed: 0.0055, bossShootInterval: 65 }
 };
 
 let currentDifficulty = 'normal';
