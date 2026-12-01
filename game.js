@@ -7,20 +7,20 @@
 - entire alien fleet before they reach your ship or deplete your health.
  */
 
-// --- CANVAS & HUD SETUP ---
+//  CANVAS & HUD SETUP 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const playerHpEl = document.getElementById('playerHp');
 const bossHpEl = document.getElementById('bossHp');
 const gameStateEl = document.getElementById('gameState');
 
-// --- LOAD IMAGES SAFELY ---
+//  LOAD IMAGES SAFELY 
 const imageAssets = {
   player: 'assets/player.png',
   alien1: 'assets/alien1.png',
   alien2: 'assets/alien2.png',
   boss: 'assets/boss.png'
-  
+
 };
 
 const images = {};
@@ -51,7 +51,7 @@ function loadImages(callback) {
   }
 }
 
-// --- DIFFICULTY SETTINGS ---
+//  DIFFICULTY SETTINGS 
 const difficultySettings = {
   easy: { label: 'Easy', bossBaseSpeed: 1.5, alienSpeed: 0.2, bossShootInterval: 110 },
   normal: { label: 'Normal', bossBaseSpeed: 2.5, alienSpeed: 0.35, bossShootInterval: 90 },
@@ -101,7 +101,7 @@ const bulletSpeed = 7;
 // Game state: 'menu', 'playing', 'won', 'lost'
 let gameState = 'menu';
 
-// --- UI BUTTON REGIONS FOR MOUSE CLICKS ---
+//  UI BUTTON REGIONS FOR MOUSE CLICKS 
 const menuButtons = [
   { id: 'easy', label: 'Easy Mode (1)', x: canvas.width / 2 - 110, y: 190, width: 220, height: 42, color: '#2ecc71' },
   { id: 'normal', label: 'Normal Mode (2)', x: canvas.width / 2 - 110, y: 248, width: 220, height: 42, color: '#f1c40f' },
@@ -113,7 +113,7 @@ const endButtons = [
   { id: 'menu', label: 'Change Difficulty (M)', x: canvas.width / 2 - 110, y: canvas.height / 2 + 85, width: 220, height: 42, color: '#9b59b6' }
 ];
 
-// --- START OR RESTART GAME WITH SELECTED DIFFICULTY ---
+//  START OR RESTART GAME WITH SELECTED DIFFICULTY 
 function startGame(difficultyKey) {
   currentDifficulty = difficultyKey;
   const settings = difficultySettings[currentDifficulty];
@@ -144,7 +144,7 @@ function startGame(difficultyKey) {
   requestAnimationFrame(gameLoop);
 }
 
-// --- KEYBOARD & MOUSE INPUT ---
+//  KEYBOARD & MOUSE INPUT 
 const keys = {};
 document.addEventListener('keydown', (e) => {
   if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
@@ -205,7 +205,7 @@ function isPointInRect(x, y, rect) {
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
 }
 
-// --- GAME LOOP ---
+//  GAME LOOP 
 function gameLoop() {
   if (gameState === 'playing') {
     update();
@@ -217,7 +217,7 @@ function gameLoop() {
   }
 }
 
-// --- UPDATE GAME STATE ---
+//  UPDATE GAME STATE 
 function update() {
   updatePlayer();
   updateBullets();
@@ -228,7 +228,7 @@ function update() {
   updateHUD();
 }
 
-// --- UPDATE PLAYER ---
+//  UPDATE PLAYER 
 function updatePlayer() {
   if (keys['ArrowLeft'] && player.x > 0) {
     player.x -= player.speed;
@@ -253,7 +253,7 @@ function updatePlayer() {
   }
 }
 
-// --- UPDATE BOSS ---
+//  UPDATE BOSS 
 function updateBoss() {
   if (boss.hp <= 0) return;
 
@@ -286,7 +286,7 @@ function updateBoss() {
   }
 }
 
-// --- UPDATE BULLETS ---
+//  UPDATE BULLETS 
 function updateBullets() {
   // Player bullets
   for (let i = bullets.length - 1; i >= 0; i--) {
@@ -305,7 +305,7 @@ function updateBullets() {
   }
 }
 
-// --- DRAW MENU ---
+//  DRAW MENU 
 function drawMenu() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = 'black';
@@ -334,7 +334,7 @@ function drawMenu() {
   ctx.fillText('Arrow Keys: Move | Spacebar: Shoot', canvas.width / 2, 395);
 }
 
-// --- DRAW GAME ---
+//  DRAW GAME 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -379,7 +379,7 @@ function draw() {
   });
 }
 
-// --- SHOOT BULLET ---
+//  SHOOT BULLET 
 function shootBullet() {
   bullets.push({
     x: player.x + player.width / 2 - 2.5,
@@ -389,7 +389,7 @@ function shootBullet() {
   });
 }
 
-// --- UPDATE ALIENS ---
+//  UPDATE ALIENS 
 function updateAliens() {
   aliens.forEach((alien) => {
     alien.y += alien.speed;
@@ -399,7 +399,7 @@ function updateAliens() {
   });
 }
 
-// --- CHECK COLLISIONS ---
+//  CHECK COLLISIONS 
 function checkCollisions() {
   // Player bullets vs Aliens & Boss
   for (let bIndex = bullets.length - 1; bIndex >= 0; bIndex--) {
@@ -458,14 +458,14 @@ function isColliding(rect1, rect2) {
   );
 }
 
-// --- CHECK WIN CONDITION ---
+//  CHECK WIN CONDITION 
 function checkWinCondition() {
   if (aliens.length === 0 && boss.hp <= 0) {
     gameState = 'won';
   }
 }
 
-// --- UPDATE HUD ---
+//  UPDATE HUD 
 function updateHUD() {
   const diffLabel = difficultySettings[currentDifficulty].label;
   if (playerHpEl) playerHpEl.textContent = player.hp;
@@ -473,7 +473,7 @@ function updateHUD() {
   if (gameStateEl) gameStateEl.textContent = `${gameState.toUpperCase()} (${diffLabel})`;
 }
 
-// --- DRAW GAME OVER ---
+//  DRAW GAME OVER 
 function drawGameOver() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = 'black';
@@ -498,7 +498,7 @@ function drawGameOver() {
   });
 }
 
-// --- INITIALIZE ALIENS ---
+//  INITIALIZE ALIENS 
 function initializeAliens(alienSpeed) {
   aliens.length = 0;
   for (let row = 0; row < alienRows; row++) {
@@ -517,7 +517,7 @@ function initializeAliens(alienSpeed) {
   }
 }
 
-// --- SHOW DIFFICULTY MENU AFTER IMAGES LOAD ---
+//  SHOW DIFFICULTY MENU AFTER IMAGES LOAD 
 loadImages(() => {
   updateHUD();
   drawMenu();
