@@ -20,6 +20,7 @@ const imageAssets = {
   alien1: 'assets/alien1.png',
   alien2: 'assets/alien2.png',
   boss: 'assets/boss.png'
+  
 };
 
 const images = {};
