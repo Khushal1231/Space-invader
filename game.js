@@ -7,9 +7,6 @@
   entire alien fleet before they reach your ship or deplete your health.
 */
 
-// ===================
-// 1. GAME SETTINGS
-// ===================
 const CONFIG = {
   assets: {
     player: 'assets/player.png',
@@ -46,13 +43,13 @@ const CONFIG = {
     width: 100,
     height: 100,
     maxHp: 100000,
-    rageMultiplier: 1.2, // Speed boost as HP drops
+    rageMultiplier: 2.5, // Speed boost as HP drops
     bulletDamage: 1,
     fallbackColor: '#ff3b30'
   },
   bullets: {
     player: { width: 10, height: 20, speed: 7, damage: 500, color: 'yellow' },
-    enemy:  { width: 10, height: 20, speed: 4, color: 'red' }
+    enemy:  { width: 15, height: 25, speed: 4, color: 'red' }
   }
 };
 
