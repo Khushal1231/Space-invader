@@ -7,6 +7,7 @@
   entire alien fleet before they reach your ship or deplete your health.
 */
 
+// 1. GAME SETTINGS (CHANGE ANYTHING HERE)
 const CONFIG = {
   assets: {
     player: 'assets/player.png',
@@ -23,15 +24,15 @@ const CONFIG = {
     width: 50,
     height: 50,
     speed: 5,
-    maxHp: 1,
-    maxEnergy: 5000000,
-    energyRegen: 10,
-    shootCost: 10,
-    shootCooldown: 5,
-    fallbackColor: '#f0d801c3'
+    maxHp: 100,
+    maxEnergy: 100,
+    energyRegen: 0.15,
+    shootCost: 5,
+    shootCooldown: 10,
+    fallbackColor: '#00ffff'
   },
   aliens: {
-    rows: 8,
+    rows: 3,
     cols: 8,
     width: 40,
     height: 40,
@@ -42,17 +43,18 @@ const CONFIG = {
   boss: {
     width: 100,
     height: 100,
-    maxHp: 100000,
-    rageMultiplier: 2.5, // Speed boost as HP drops
-    bulletDamage: 1,
+    maxHp: 300,
+    rageMultiplier: 1.2, // Speed boost as HP drops
+    bulletDamage: 20,
     fallbackColor: '#ff3b30'
   },
   bullets: {
-    player: { width: 10, height: 20, speed: 7, damage: 500, color: 'yellow' },
-    enemy:  { width: 15, height: 25, speed: 4, color: 'red' }
+    player: { width: 5, height: 10, speed: 7, damage: 10, color: 'yellow' },
+    enemy:  { width: 8, height: 15, speed: 4, color: 'red' }
   }
 };
 
+// 2. CANVAS, HUD & GAME STATE
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const hud = {
@@ -63,7 +65,7 @@ const hud = {
 
 const images = {};
 const keys = {};
-let gameState = 'menu'; // 'menu', 'playing', 'won', 'lost'
+let gameState = 'menu'; // 'menu', 'playing', 'paused', 'won', 'lost'
 let currentDifficulty = 'normal';
 
 const player = { x: 0, y: 0, width: CONFIG.player.width, height: CONFIG.player.height, hp: 0, energy: 0, cooldown: 0 };
@@ -88,6 +90,7 @@ const endButtons = [
   { id: 'menu',    label: 'Change Difficulty (M)', x: canvas.width / 2 - 110, y: canvas.height / 2 + 85, width: 220, height: 42, color: '#9b59b6' }
 ];
 
+// 3. INITIALIZATION & ASSET LOADING
 function loadImages(callback) {
   const entries = Object.entries(CONFIG.assets);
   let loadedCount = 0;
@@ -150,17 +153,36 @@ function startGame(difficultyKey) {
   requestAnimationFrame(gameLoop);
 }
 
+function togglePause() {
+  if (gameState === 'playing') {
+    gameState = 'paused';
+    updateHUD();
+    drawPauseOverlay();
+  } else if (gameState === 'paused') {
+    gameState = 'playing';
+    updateHUD();
+    requestAnimationFrame(gameLoop);
+  }
+}
+
+// 4. INPUT HANDLING
 document.addEventListener('keydown', (e) => {
   if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
-  keys[e.key.toLowerCase()] = true;
+  const key = e.key.toLowerCase();
+  keys[key] = true;
+
+  if (key === 'p') {
+    togglePause();
+    return;
+  }
 
   if (gameState === 'menu') {
     const diffKeys = Object.keys(CONFIG.difficulties);
     const choice = diffKeys[parseInt(e.key) - 1];
     if (choice) startGame(choice);
   } else if (gameState === 'won' || gameState === 'lost') {
-    if (e.key.toLowerCase() === 'r') startGame(currentDifficulty);
-    if (e.key.toLowerCase() === 'm') showMenu();
+    if (key === 'r') startGame(currentDifficulty);
+    if (key === 'm') showMenu();
   }
 });
 
@@ -169,7 +191,7 @@ document.addEventListener('keyup', (e) => (keys[e.key.toLowerCase()] = false));
 canvas.addEventListener('click', (e) => {
   const rect = canvas.getBoundingClientRect();
   const click = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  const activeButtons = gameState === 'menu' ? menuButtons : gameState !== 'playing' ? endButtons : [];
+  const activeButtons = gameState === 'menu' ? menuButtons : (gameState === 'won' || gameState === 'lost') ? endButtons : [];
 
   activeButtons.forEach((btn) => {
     if (isColliding({ ...click, width: 1, height: 1 }, btn)) {
@@ -180,12 +202,15 @@ canvas.addEventListener('click', (e) => {
   });
 });
 
+// 5. MAIN GAME LOOP & UPDATES
 function gameLoop() {
   if (gameState === 'playing') {
     update();
     draw();
     requestAnimationFrame(gameLoop);
-  } else {
+  } else if (gameState === 'paused') {
+    drawPauseOverlay();
+  } else if (gameState === 'won' || gameState === 'lost') {
     updateHUD();
     drawGameOver();
   }
@@ -269,7 +294,7 @@ function updateBullets() {
   });
 }
 
-
+// 6. COLLISIONS & HELPERS
 function checkCollisions() {
   // Player bullets vs Aliens & Boss
   bullets = bullets.filter((bullet) => {
@@ -313,6 +338,7 @@ function isColliding(a, b) {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
 
+// 7. DRAWING & UI
 function drawEntity(entity, img, fallbackColor) {
   if (img && img.loaded) {
     ctx.drawImage(img, entity.x, entity.y, entity.width, entity.height);
@@ -343,6 +369,21 @@ function draw() {
   enemyBullets.forEach((b) => drawEntity(b, null, CONFIG.bullets.enemy.color));
 }
 
+function drawPauseOverlay() {
+  draw();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 32px Arial';
+  ctx.fillText('PAUSED', canvas.width / 2, canvas.height / 2 - 10);
+
+  ctx.fillStyle = '#cccccc';
+  ctx.font = '16px Arial';
+  ctx.fillText('Press P to Resume', canvas.width / 2, canvas.height / 2 + 25);
+}
+
 function showMenu() {
   gameState = 'menu';
   updateHUD();
@@ -362,7 +403,7 @@ function showMenu() {
 
   ctx.fillStyle = '#aaaaaa';
   ctx.font = '13px Arial';
-  ctx.fillText('Arrow Keys: Move | Spacebar: Shoot', canvas.width / 2, 395);
+  ctx.fillText('Arrow Keys: Move | Spacebar: Shoot | P: Pause', canvas.width / 2, 395);
 }
 
 function drawGameOver() {
