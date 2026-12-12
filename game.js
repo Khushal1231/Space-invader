@@ -2,9 +2,7 @@
 - Name: Khushal
 - Date: 2024-06-10
 - Title: Galactic Boss Fight
-- Description: Defend Earth by piloting your starfighter and shooting down waves of 
-  descending alien invaders! Use weapon modes (which consume energy) and destroy the 
-  entire alien fleet before they reach your ship or deplete your health.
+- Description: Defend Earth by piloting your starfighter and shooting down waves of descending alien invaders! Use weapon modes (which consume energy) and destroy the entire alien fleet before they reach your ship or deplete your health.
 */
 
 // 1. GAME SETTINGS (CHANGE ANYTHING HERE)
@@ -23,33 +21,37 @@ const CONFIG = {
   player: {
     width: 50,
     height: 50,
-    speed: 5,
-    maxHp: 100,
-    maxEnergy: 100,
-    energyRegen: 0.15,
-    shootCost: 5,
-    shootCooldown: 10,
+    speed: 10,
+    maxHp: 1,
+    maxEnergy: 900000000000,
+    energyRegen: 10000,
+    shootCost: 100,
+    shootCooldown: 1,
     fallbackColor: '#00ffff'
   },
   aliens: {
-    rows: 3,
-    cols: 8,
+    rows: 10,
+    cols: 10,
     width: 40,
     height: 40,
-    gap: 10,
-    crashDamage: 25,
+    gap: 1,
+    crashDamage: 100000000,
     fallbackColor: '#39ff14'
   },
   boss: {
     width: 100,
     height: 100,
-    maxHp: 300,
-    rageMultiplier: 1.2, // Speed boost as HP drops
-    bulletDamage: 20,
-    fallbackColor: '#ff3b30'
+    maxHp: 300000000,
+    bulletDamage: 1,
+    // Phase 1 (> 66% HP): alien1 | Phase 2 (> 33% HP): alien2 | Phase 3 (<= 33% HP): boss
+    phases: [
+      { phase: 1, minHpRatio: 0.66, assetKey: 'alien1', speedMult: 1.5, fallbackColor: '#39ff14' },
+      { phase: 2, minHpRatio: 0.33, assetKey: 'alien2', speedMult: 2.5, fallbackColor: '#ff9500' },
+      { phase: 3, minHpRatio: 0,    assetKey: 'boss',   speedMult: 4.5, fallbackColor: '#ff3b30' }
+    ]
   },
   bullets: {
-    player: { width: 5, height: 10, speed: 7, damage: 10, color: 'yellow' },
+    player: { width: 5, height: 10, speed: 7, damage: 111297, color: 'yellow' },
     enemy:  { width: 8, height: 15, speed: 4, color: 'red' }
   }
 };
@@ -69,7 +71,11 @@ let gameState = 'menu'; // 'menu', 'playing', 'paused', 'won', 'lost'
 let currentDifficulty = 'normal';
 
 const player = { x: 0, y: 0, width: CONFIG.player.width, height: CONFIG.player.height, hp: 0, energy: 0, cooldown: 0 };
-const boss = { x: 0, y: 20, width: CONFIG.boss.width, height: CONFIG.boss.height, hp: 0, baseSpeed: 0, direction: 1, shootTimer: 0 };
+// [BOSS PHASES STATE] Added `phase` property to track the boss's current phase (1, 2, or 3)
+const boss = {
+  x: 0, y: 20, width: CONFIG.boss.width, height: CONFIG.boss.height,
+  hp: 0, baseSpeed: 0, direction: 1, shootTimer: 0, phase: 1
+};
 let aliens = [];
 let bullets = [];
 let enemyBullets = [];
@@ -107,6 +113,13 @@ function loadImages(callback) {
   });
 }
 
+// [BOSS PHASES HELPER] Selects the active phase config from boss HP percentage
+function getBossPhaseData() {
+  const hpRatio = boss.hp / CONFIG.boss.maxHp;
+  const sortedPhases = [...CONFIG.boss.phases].sort((a, b) => b.minHpRatio - a.minHpRatio);
+  return sortedPhases.find((p, idx) => idx === sortedPhases.length - 1 || hpRatio > p.minHpRatio);
+}
+
 function startGame(difficultyKey) {
   currentDifficulty = difficultyKey;
   const diff = CONFIG.difficulties[difficultyKey];
@@ -120,14 +133,15 @@ function startGame(difficultyKey) {
     cooldown: 0
   });
 
-  // Reset Boss
+  // Reset Boss (including starting back at phase 1)
   Object.assign(boss, {
     x: canvas.width / 2 - CONFIG.boss.width / 2,
     y: 20,
     hp: CONFIG.boss.maxHp,
     baseSpeed: diff.bossSpeed,
     direction: 1,
-    shootTimer: 0
+    shootTimer: 0,
+    phase: 1 // [BOSS PHASES RESET]
   });
 
   // Reset Projectiles & Aliens
@@ -252,9 +266,11 @@ function updatePlayer() {
 function updateBoss() {
   if (boss.hp <= 0) return;
 
-  const missingHpRatio = 1 - boss.hp / CONFIG.boss.maxHp;
-  const currentSpeed = boss.baseSpeed * (1 + missingHpRatio * CONFIG.boss.rageMultiplier);
+  // [BOSS PHASES UPDATE] Sync current phase and scale movement speed for the active phase
+  const phaseData = getBossPhaseData();
+  boss.phase = phaseData.phase;
 
+  const currentSpeed = boss.baseSpeed * phaseData.speedMult;
   boss.x += currentSpeed * boss.direction;
   if (boss.x <= 0 || boss.x + boss.width >= canvas.width) {
     boss.x = Math.max(0, Math.min(canvas.width - boss.width, boss.x));
@@ -363,7 +379,12 @@ function draw() {
 
   drawEntity(player, images.player, CONFIG.player.fallbackColor);
   aliens.forEach((alien) => drawEntity(alien, alien.image, CONFIG.aliens.fallbackColor));
-  if (boss.hp > 0) drawEntity(boss, images.boss, CONFIG.boss.fallbackColor);
+
+  // [BOSS PHASES DRAW] Draw the boss using the sprite and fallback color for its current phase
+  if (boss.hp > 0) {
+    const phaseData = getBossPhaseData();
+    drawEntity(boss, images[phaseData.assetKey], phaseData.fallbackColor);
+  }
 
   bullets.forEach((b) => drawEntity(b, null, CONFIG.bullets.player.color));
   enemyBullets.forEach((b) => drawEntity(b, null, CONFIG.bullets.enemy.color));
@@ -426,7 +447,11 @@ function updateHUD() {
   const diffLabel = CONFIG.difficulties[currentDifficulty].label;
   if (hud.playerHp) hud.playerHp.textContent = player.hp;
   if (hud.bossHp) hud.bossHp.textContent = boss.hp;
-  if (hud.gameState) hud.gameState.textContent = `${gameState.toUpperCase()} (${diffLabel})`;
+  if (hud.gameState) {
+    // [BOSS PHASES HUD] Show active phase number (P1, P2, P3) during active or paused gameplay
+    const phaseText = gameState === 'playing' || gameState === 'paused' ? ` | P${boss.phase}` : '';
+    hud.gameState.textContent = `${gameState.toUpperCase()} (${diffLabel}${phaseText})`;
+  }
 }
 
 // Start the app
