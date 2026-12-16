@@ -23,9 +23,9 @@ const CONFIG = {
     height: 50,
     speed: 10,
     maxHp: 1,
-    maxEnergy: 900000000000,
-    energyRegen: 10000,
-    shootCost: 100,
+    maxEnergy: 100,
+    energyRegen: 10,
+    shootCost: 1,
     shootCooldown: 1,
     fallbackColor: '#00ffff'
   },
@@ -35,13 +35,13 @@ const CONFIG = {
     width: 40,
     height: 40,
     gap: 1,
-    crashDamage: 100000000,
+    crashDamage: 100,
     fallbackColor: '#39ff14'
   },
   boss: {
     width: 100,
     height: 100,
-    maxHp: 300000000,
+    maxHp: 100,
     bulletDamage: 1,
     // Phase 1 (> 66% HP): alien1 | Phase 2 (> 33% HP): alien2 | Phase 3 (<= 33% HP): boss
     phases: [
@@ -51,7 +51,7 @@ const CONFIG = {
     ]
   },
   bullets: {
-    player: { width: 5, height: 10, speed: 7, damage: 111297, color: 'yellow' },
+    player: { width: 5, height: 10, speed: 7, damage: 1, color: 'yellow' },
     enemy:  { width: 8, height: 15, speed: 4, color: 'red' }
   }
 };
